@@ -19,7 +19,15 @@ public class JarvisService {
         }
 
         if (command.contains("google")) {
-            return "I understood that you want to open Google.";
+
+            try {
+                new ProcessBuilder("open", "https://www.google.com").start();
+
+                return "Opening Google";
+
+            } catch (Exception e) {
+                return "Sorry, I could not open Google";
+            }
         }
 
         return "Sorry, I don't understand that command.";
