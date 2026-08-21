@@ -1,9 +1,16 @@
 package com.example.jarvis.service;
 
+import com.example.jarvis.action.MacAction;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JarvisService {
+
+    private final MacAction macAction;
+
+    public JarvisService(MacAction macAction) {
+        this.macAction = macAction;
+    }
 
     public String processCommand(String command) {
 
@@ -14,20 +21,28 @@ public class JarvisService {
         }
 
         if (command.contains("time")) {
-            return "The current time is " +
-                    java.time.LocalTime.now();
+            return "The current time is "
+                    + java.time.LocalTime.now();
         }
 
         if (command.contains("google")) {
+            return macAction.openGoogle();
+        }
 
-            try {
-                new ProcessBuilder("open", "https://www.google.com").start();
+        if (command.contains("calculator")) {
+            return macAction.openApplication("Calculator");
+        }
 
-                return "Opening Google";
+        if (command.contains("terminal")) {
+            return macAction.openApplication("Terminal");
+        }
 
-            } catch (Exception e) {
-                return "Sorry, I could not open Google";
-            }
+        if (command.contains("chrome")) {
+            return macAction.openApplication("Google Chrome");
+        }
+
+        if (command.contains("safari")) {
+            return macAction.openApplication("Safari");
         }
 
         return "Sorry, I don't understand that command.";
