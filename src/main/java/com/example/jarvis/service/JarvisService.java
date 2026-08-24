@@ -1,20 +1,46 @@
 package com.example.jarvis.service;
 
 import com.example.jarvis.action.MacAction;
+import com.example.jarvis.command.ApplicationMapper;
+import com.example.jarvis.command.CommandParser;
 import org.springframework.stereotype.Service;
 
 @Service
 public class JarvisService {
 
     private final MacAction macAction;
+    private final CommandParser commandParser;
+    private final ApplicationMapper applicationMapper;
 
-    public JarvisService(MacAction macAction) {
+    public JarvisService(
+            MacAction macAction,
+            CommandParser commandParser,
+            ApplicationMapper applicationMapper) {
+
         this.macAction = macAction;
+        this.commandParser = commandParser;
+        this.applicationMapper = applicationMapper;
     }
 
     public String processCommand(String command) {
 
         command = command.toLowerCase().trim();
+
+        String application = commandParser.extractApplicationName(command);
+
+        if (application != null) {
+
+            String macApplication =
+                    applicationMapper.getApplicationName(application);
+
+            if (macApplication != null) {
+                return macAction.openApplication(macApplication);
+            }
+        }
+
+        if (command.contains("google")) {
+            return macAction.openGoogle();
+        }
 
         if (command.contains("hello")) {
             return "Hello! How can I help you?";
@@ -25,26 +51,6 @@ public class JarvisService {
                     + java.time.LocalTime.now();
         }
 
-        if (command.contains("google")) {
-            return macAction.openGoogle();
-        }
-
-        if (command.contains("calculator")) {
-            return macAction.openApplication("Calculator");
-        }
-
-        if (command.contains("terminal")) {
-            return macAction.openApplication("Terminal");
-        }
-
-        if (command.contains("chrome")) {
-            return macAction.openApplication("Google Chrome");
-        }
-
-        if (command.contains("safari")) {
-            return macAction.openApplication("Safari");
-        }
-
-        return "Sorry, I don't understand that command.";
+        return "Sorry, I don't understand the command.";
     }
 }
